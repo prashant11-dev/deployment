@@ -1,0 +1,38 @@
+{
+  "family": "deployment-app",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::403351349735:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "app",
+      "image": "public.ecr.aws/h9g3d6c4/deployment:latest",
+      "essential": true,
+      "portMappings": [
+        { "containerPort": 8080, "protocol": "tcp" }
+      ],
+      "environment": [
+        { "name": "SPRING_PROFILES_ACTIVE", "value": "prod" },
+        { "name": "DB_URL", "value": "jdbc:postgresql://DB_HOST_PLACEHOLDER:5432/taskdb" }
+      ],
+      "secrets": [
+        { "name": "DB_USERNAME", "valueFrom": "SECRET_ARN_PLACEHOLDER:username::" },
+        { "name": "DB_PASSWORD", "valueFrom": "SECRET_ARN_PLACEHOLDER:password::" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/deployment",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "app"
+        }
+      }
+    }
+  ]
+}

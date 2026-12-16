@@ -1,0 +1,2 @@
+# Never copy secrets into the image
+.env
