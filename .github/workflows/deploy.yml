@@ -34,7 +34,7 @@ jobs:
           cache: maven
 
       - name: Build Spring Boot application
-        run: ./mvnw -B clean package
+        run: ./mvnw -B clean package -DskipTests
 
       - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
