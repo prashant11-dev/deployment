@@ -1,5 +1,5 @@
 
-name: Build and Push to Amazon ECR
+name: Build and Push to Amazon ECR Public
 
 on:
   push:
@@ -13,9 +13,8 @@ permissions:
   id-token: write
 
 env:
-  AWS_REGION: ap-south-1
+  ECR_REGISTRY_ALIAS: h9g3d6c4
   ECR_REPOSITORY: deployment
-  AWS_ACCOUNT_ID: "403351349735"
 
 jobs:
   build-and-push:
@@ -40,18 +39,21 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::403351349735:role/GitHubActionsDeployRole
-          aws-region: ap-south-1
+          aws-region: us-east-1
 
-      - name: Login to Amazon ECR
-        id: login-ecr
+      - name: Login to Amazon ECR Public
+        id: login-ecr-public
         uses: aws-actions/amazon-ecr-login@v2
+        with:
+          registry-type: public
 
       - name: Build and push Docker image
         env:
-          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          REGISTRY: ${{ steps.login-ecr-public.outputs.registry }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker build -t $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
-          docker tag $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $REGISTRY/$ECR_REPOSITORY:latest
-          docker push $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-          docker push $REGISTRY/$ECR_REPOSITORY:latest
+          docker build -t $REGISTRY/$ECR_REGISTRY_ALIAS/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker tag $REGISTRY/$ECR_REGISTRY_ALIAS/$ECR_REPOSITORY:$IMAGE_TAG $REGISTRY/$ECR_REGISTRY_ALIAS/$ECR_REPOSITORY:latest
+
+          docker push $REGISTRY/$ECR_REGISTRY_ALIAS/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_REGISTRY_ALIAS/$ECR_REPOSITORY:latest
